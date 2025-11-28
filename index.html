@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Theater Members</title>
+
+    <style>
+        /* ====== Background Gradient Animation ====== */
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #ff9aeb, #a89bff, #7af0ff, #ffa8a8);
+            background-size: 400% 400%;
+            animation: bgmove 12s ease infinite;
+            margin: 0;
+            padding: 30px;
+        }
+
+        @keyframes bgmove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ====== Card Container (Glass Effect) ====== */
+        .container {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 25px;
+            max-width: 650px;
+            margin: auto;
+            border-radius: 18px;
+            box-shadow: 0 0 25px rgba(255,255,255,0.3);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.4);
+            animation: fadeIn 0.9s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        h2, h3 {
+            text-align: center;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0px 0px 10px rgba(255,255,255,0.8);
+        }
+
+        /* ====== Form ====== */
+        label {
+            font-weight: 600;
+            color: white;
+            text-shadow: 0px 0px 4px rgba(0,0,0,0.3);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0 20px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.7);
+            font-size: 15px;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255,255,255,0.4);
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus {
+            transform: scale(1.03);
+            background: rgba(255,255,255,0.9);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #8a3cff, #ff60de);
+            color: white;
+            border: none;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0px 0px 12px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #6f2dce, #ff43d4);
+        }
+
+        /* ====== Table ====== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #8a3cff;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border: 1px solid #f0d9ff;
+            text-align: center;
+            background: rgba(255,255,255,0.8);
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: rgba(255,255,255,0.6);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>🎭 Absensi Anggota Theater</h2>
+
+        <form id="absenForm">
+            <label>Nama Anggota</label>
+            <input type="text" id="nama" required placeholder="Masukkan nama anggota">
+
+            <label>Pilih Peran Theater</label>
+            <select id="peran" required>
+                <option value="" disabled selected>— Pilih peran —</option>
+                <option value="Drama">🎭 Drama</option>
+                <option value="Musikalisasi">🎶 Musikalisasi</option>
+                <option value="Penari">💃 Penari</option>
+                <option value="Penyanyi">🎤 Penyanyi</option>
+            </select>
+
+            <label>Pilih Kelas</label>
+            <select id="kelas" required>
+                <option value="" disabled selected>— Pilih kelas —</option>
+                <option value="X-1">X-1</option>
+                <option value="X-2">X-2</option>
+                <option value="X-3">X-3</option>
+                <option value="X-4">X-4</option>
+                <option value="XI IPA 1">XI IPA 1</option>
+                <option value="XI IPA 2">XI IPA 2</option>
+                <option value="XI IPS 1">XI IPS 1</option>
+                <option value="XI IPS 2">XI IPS 2</option>
+            </select>
+
+            <button type="submit">✨ Check-in Sekarang</button>
+        </form>
+
+        <h3>📜 Daftar Kehadiran</h3>
+        <table id="tabelAbsensi">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama</th>
+                    <th>Peran</th>
+                    <th>Kelas</th>
+                    <th>Waktu</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+    </div>
+
+    <script>
+        // Load data saat halaman dibuka
+        document.addEventListener("DOMContentLoaded", loadData);
+
+        document.getElementById("absenForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const nama = document.getElementById("nama").value;
+            const peran = document.getElementById("peran").value;
+            const kelas = document.getElementById("kelas").value;
+            const waktu = new Date().toLocaleString("id-ID");
+
+            const data = { nama, peran, kelas, waktu };
+
+            let absensi = JSON.parse(localStorage.getItem("absensi_teater")) || [];
+            absensi.push(data);
+
+            localStorage.setItem("absensi_teater", JSON.stringify(absensi));
+
+            loadData();
+            this.reset();
+        });
+
+        function loadData() {
+            const tbody = document.querySelector("#tabelAbsensi tbody");
+            tbody.innerHTML = "";
+
+            const absensi = JSON.parse(localStorage.getItem("absensi_teater")) || [];
+
+            absensi.forEach((item, index) => {
+                const row = `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.nama}</td>
+                        <td>${item.peran}</td>
+                        <td>${item.kelas}</td>
+                        <td>${item.waktu}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+    </script>
+
+</body>
+</html>
